@@ -1,4 +1,5 @@
 import type { GameState } from './types'
+import { findPath } from './path'
 
 /** A single deterministic event in the replay log. */
 export interface GameEvent {
@@ -22,7 +23,7 @@ export function eventsFromAction(turn: number, tags: string[]): GameEvent[] {
 export interface ScoreBreakdown {
   /** 100 per resolved issue */
   resolution: number
-  /** bonus for finishing under par turns (par = issueCount * 6) */
+  /** bonus for finishing under par turns (par = total BFS distance to all issues) */
   efficiency: number
   /** penalty per reroute event */
   reroutePenalty: number
@@ -38,7 +39,10 @@ export function scoreGame(state: GameState, log: GameEvent[]): ScoreBreakdown {
   const resolution = resolved * 100
   const reroutes = log.filter(e => e.type === 'reroute').length
   const reroutePenalty = reroutes * 10
-  const par = totalIssues * 6
+  const par = totalIssues === 0 ? 0 : state.issues.reduce((sum, issue) => {
+    const p = findPath(state, state.player, { x: issue.x, y: issue.y })
+    return sum + (p ? p.length : 0)
+  }, 0)
   const efficiency = Math.max(0, par - state.turn) * 5
   return {
     resolution,

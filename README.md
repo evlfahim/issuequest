@@ -22,7 +22,7 @@ Open the printed local URL (default http://localhost:5173).
 - **Restart** (Escape or Restart button) clears the save and starts a fresh run.
 - Issue states: `open` / `in-progress` heat nearby tiles; `blocked` seals its tile; `resolved` is inert.
 - The path to the nearest unresolved issue is recomputed whenever issue state changes (rerouting).
-- Score = 100 per resolved issue + efficiency bonus (under par turns) − 10 per reroute.
+- Score = 100 per resolved issue + efficiency bonus (5 per turn under par; par = total BFS distance to all issues from the player) − 10 per reroute.
 - Save/load is automatic via localStorage; **Restart** (Escape) clears the save.
 - Toggle the high-contrast theme with the Theme button.
 

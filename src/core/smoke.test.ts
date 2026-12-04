@@ -4,7 +4,7 @@ import { applyAction, move } from './actions'
 import { reroute, nearestUnresolvedIssue } from './path'
 import { scoreGame, eventsFromAction, recordEvent, isComplete, type GameEvent } from './score'
 import { serializeRun, deserializeRun } from './persistence'
-import type { GameState, Vec } from './types'
+import type { Vec } from './types'
 
 /** Play a deterministic scripted run: pathfind to nearest unresolved issue, step along path, resolve on arrival. */
 function playRun(seed: number, maxTurns = 200) {

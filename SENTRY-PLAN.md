@@ -42,4 +42,4 @@ Keep src/core pure (state, issue rules, pathfinding, turn logic) and src/ui thin
 - [x] 13. Fix README/input mismatch: map Space→resolve and N→wait (or update README), and document the no-op resolve on empty tiles
 - [x] 14. Implement click/tap-to-move on the canvas (path-follow or adjacent-tile step) and update README
 - [x] 15. Replace the trivial smoke.test.ts with a real end-to-end core test (createGame → applyAction loop → scoreGame → serialize/deserialize)
-- [ ] 16. Rebalance score efficiency par (e.g., par = issueCount * 10 or based on actual path length) and add package.json exports/main so the plugin import example resolves
+- [x] 16. Rebalance score efficiency par (e.g., par = issueCount * 10 or based on actual path length) and add package.json exports/main so the plugin import example resolves
