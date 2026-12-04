@@ -37,5 +37,5 @@ Keep src/core pure (state, issue rules, pathfinding, turn logic) and src/ui thin
 - [x] 8. Add keyboard/click controls and focus handling in src/ui/input.ts, add smoke test, run npm test
 - [x] 9. Add save/load and restart in src/core/persistence.ts, add tests, run npm test
 - [x] 10. Add accessibility labels and high-contrast theme in src/ui/theme.ts, verify with npm run dev
-- [ ] 11. Add README with run instructions and plugin wrapper example, run npm test and npm run build
+- [x] 11. Add README with run instructions and plugin wrapper example, run npm test and npm run build
 - [ ] 12. Final check: npm test, npm run build, npm run dev; confirm core imports no DOM
