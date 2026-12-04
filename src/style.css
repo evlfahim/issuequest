@@ -50,6 +50,10 @@ html, body {
   background: #0b0e14;
   image-rendering: pixelated;
 }
+#iq-canvas:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: 3px;
+}
 
 .iq-hud {
   background: var(--panel);

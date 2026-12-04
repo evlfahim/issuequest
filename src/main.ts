@@ -1,11 +1,12 @@
 import './style.css'
 import { createGame } from './core/game'
-import { applyAction, move } from './core/actions'
+import { applyAction } from './core/actions'
 import { reroute, nearestUnresolvedIssue } from './core/path'
 import { recordEvent, eventsFromAction } from './core/score'
 import type { GameState } from './core/types'
 import type { GameEvent } from './core/score'
 import { renderGame, renderHud } from './ui/render'
+import { attachInput } from './ui/input'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
@@ -68,23 +69,7 @@ function restart(): void {
   render()
 }
 
-document.querySelector<HTMLButtonElement>('#iq-up')!.addEventListener('click', () => act(move(0, -1)))
-document.querySelector<HTMLButtonElement>('#iq-down')!.addEventListener('click', () => act(move(0, 1)))
-document.querySelector<HTMLButtonElement>('#iq-left')!.addEventListener('click', () => act(move(-1, 0)))
-document.querySelector<HTMLButtonElement>('#iq-right')!.addEventListener('click', () => act(move(1, 0)))
-document.querySelector<HTMLButtonElement>('#iq-resolve')!.addEventListener('click', () => act({ type: 'resolve' }))
-document.querySelector<HTMLButtonElement>('#iq-wait')!.addEventListener('click', () => act({ type: 'wait' }))
-document.querySelector<HTMLButtonElement>('#iq-restart')!.addEventListener('click', restart)
-
-document.addEventListener('keydown', (e) => {
-  const k = e.key
-  if (k === 'ArrowUp' || k === 'w') { e.preventDefault(); act(move(0, -1)) }
-  else if (k === 'ArrowDown' || k === 's') { e.preventDefault(); act(move(0, 1)) }
-  else if (k === 'ArrowLeft' || k === 'a') { e.preventDefault(); act(move(-1, 0)) }
-  else if (k === 'ArrowRight' || k === 'd') { e.preventDefault(); act(move(1, 0)) }
-  else if (k === 'Enter' || k === 'r') { e.preventDefault(); act({ type: 'resolve' }) }
-  else if (k === ' ') { e.preventDefault(); act({ type: 'wait' }) }
-})
+attachInput(app, { onAction: act, onRestart: restart })
 
 // initial path computation
 prevPath = undefined
