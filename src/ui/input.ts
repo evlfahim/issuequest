@@ -8,8 +8,8 @@ export function keyToAction(key: string): Action | null {
     case 'ArrowDown': case 's': case 'S': return move(0, 1)
     case 'ArrowLeft': case 'a': case 'A': return move(-1, 0)
     case 'ArrowRight': case 'd': case 'D': return move(1, 0)
-    case 'Enter': case 'r': case 'R': return { type: 'resolve' }
-    case ' ': case 'Spacebar': return { type: 'wait' }
+    case 'Enter': case 'r': case 'R': case ' ': case 'Spacebar': return { type: 'resolve' }
+    case 'n': case 'N': return { type: 'wait' }
     default: return null
   }
 }
@@ -27,7 +27,7 @@ export interface InputController {
 /**
  * Wire keyboard + click controls with focus handling.
  * - Arrow/WASD keys move (preventDefault to avoid scroll)
- * - Enter/R resolves, Space waits, N/Escape restarts? (keep: 'n' restart)
+ * - Enter/R/Space resolves, N waits, Escape restarts
  * - Buttons are real <button>s so they are focusable and keyboard-activatable
  * - Canvas is focusable (tabindex=0) so arrow keys work after clicking it
  */
@@ -61,7 +61,7 @@ export function attachInput(root: HTMLElement, callbacks: InputCallbacks): Input
     // Ignore keys while typing in a text field (defensive)
     const target = e.target as HTMLElement | null
     if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return
-    if (e.key === 'n' || e.key === 'N') {
+    if (e.key === 'Escape') {
       e.preventDefault()
       callbacks.onRestart()
       return

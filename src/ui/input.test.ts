@@ -9,10 +9,12 @@ describe('keyToAction', () => {
     expect(keyToAction('a')).toEqual({ type: 'move', dx: -1, dy: 0 })
     expect(keyToAction('d')).toEqual({ type: 'move', dx: 1, dy: 0 })
   })
-  it('maps Enter/R to resolve and Space to wait', () => {
+  it('maps Enter/R/Space to resolve and N to wait', () => {
     expect(keyToAction('Enter')).toEqual({ type: 'resolve' })
     expect(keyToAction('r')).toEqual({ type: 'resolve' })
-    expect(keyToAction(' ')).toEqual({ type: 'wait' })
+    expect(keyToAction(' ')).toEqual({ type: 'resolve' })
+    expect(keyToAction('n')).toEqual({ type: 'wait' })
+    expect(keyToAction('N')).toEqual({ type: 'wait' })
   })
   it('returns null for unrelated keys', () => {
     expect(keyToAction('x')).toBeNull()
@@ -71,9 +73,15 @@ describe('attachInput', () => {
     expect(actions).toEqual(['move:1,0', 'resolve'])
   })
 
-  it('restarts on n key', () => {
+  it('waits on n key', () => {
     setup()
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true }))
+    expect(actions).toEqual(['wait'])
+  })
+
+  it('restarts on Escape key', () => {
+    setup()
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
     expect(restarts).toBe(1)
   })
 

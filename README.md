@@ -17,12 +17,13 @@ Open the printed local URL (default http://localhost:5173).
 ## How to play
 
 - **Move** with arrow keys / WASD or the on-screen buttons (or click/tap the canvas).
-- **Resolve** the issue under the player (Enter / Space / Resolve button).
+- **Resolve** the issue under the player (Enter / Space / R / Resolve button). Resolving on an empty tile (or an already-resolved issue) is a no-op: the turn does not advance and no event is logged.
 - **Wait** (N) to pass a turn.
+- **Restart** (Escape or Restart button) clears the save and starts a fresh run.
 - Issue states: `open` / `in-progress` heat nearby tiles; `blocked` seals its tile; `resolved` is inert.
 - The path to the nearest unresolved issue is recomputed whenever issue state changes (rerouting).
 - Score = 100 per resolved issue + efficiency bonus (under par turns) − 10 per reroute.
-- Save/load is automatic via localStorage; **Restart** clears the save.
+- Save/load is automatic via localStorage; **Restart** (Escape) clears the save.
 - Toggle the high-contrast theme with the Theme button.
 
 ## Project layout
