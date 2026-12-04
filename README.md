@@ -2,17 +2,44 @@
 
 A browser roguelike where open issues are living hazards: unresolved issues heat corridors, blocked issues seal tiles, and the player must reroute to resolve them. Triage becomes tactical movement.
 
-## Quick start
+![IssueQuest desktop](docs/screenshots/desktop.png)
+
+![IssueQuest mobile](docs/screenshots/mobile.png)
+
+## Why IssueQuest?
+
+| Alternative | Limitation | IssueQuest |
+| --- | --- | --- |
+| Generic roguelikes | Obstacles are static terrain | Issue state is the mechanic — open/in-progress/blocked issues heat, seal and reroute the board |
+| Issue trackers | Status is shown, not felt | Status changes the board: ignition, blocking, and path recalculation |
+| Small ASCII demos | No testable core, save/load, or rerouting rules | Pure TypeScript engine, seeded determinism, save/load, replayable event log |
+
+## Features
+
+- Issue-state board: `open` / `in-progress` / `blocked` / `resolved` issues mapped to rooms and corridors
+- Ignition mechanic: unresolved issues heat nearby tiles; blocked issues seal their tile
+- Rerouting: the path to the nearest unresolved issue is recomputed whenever issue state changes
+- Turn-based movement with keyboard, on-screen buttons, and click/tap-to-move
+- Deterministic seeded runs with a replayable event log
+- Score based on issue resolution, path efficiency, and reroute count
+- Save/load (localStorage) and restart
+- Accessible UI: high-contrast theme, focus states, screen-reader labels
+- Plugin-ready core: `src/core` is pure TypeScript with no DOM dependency
+
+## Install and run
 
 ```bash
 npm install
-npm run dev      # start the dev server
-npm test         # run the test suite (vitest)
+npm run dev      # start the dev server (default http://localhost:5173)
+```
+
+## Tests
+
+```bash
+npm test         # vitest run
 npm run build    # type-check + production build
 npm run preview  # preview the production build
 ```
-
-Open the printed local URL (default http://localhost:5173).
 
 ## How to play
 
@@ -44,7 +71,7 @@ src/ui/      Thin rendering/input layer.
 src/main.ts   Wires core + UI together
 ```
 
-## Plugin wrapper example
+## Becoming a plugin
 
 `src/core` is DOM-free and can be imported by any host UI:
 
