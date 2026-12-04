@@ -1,0 +1,1 @@
+- 2026-12-04 07:29 Step 1 done: Scaffolded IssueQuest with npm create vite@latest (vanilla-ts), copied files to repo root, renamed package to issuequest, added vitest and a smoke test; npm test passes.
