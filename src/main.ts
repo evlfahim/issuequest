@@ -7,6 +7,7 @@ import type { GameState } from './core/types'
 import type { GameEvent } from './core/score'
 import { renderGame, renderHud } from './ui/render'
 import { attachInput } from './ui/input'
+import { saveToStorage, loadFromStorage } from './core/persistence'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
@@ -30,9 +31,11 @@ app.innerHTML = `
 const canvas = document.querySelector<HTMLCanvasElement>('#iq-canvas')!
 const hud = document.querySelector<HTMLDivElement>('#iq-hud')!
 
-let state: GameState = createGame({ seed: 42 })
-let log: GameEvent[] = []
-let prevPath: { x: number; y: number }[] | undefined
+const SAVE_KEY = 'issuequest-save'
+const saved = loadFromStorage(localStorage, SAVE_KEY)
+let state: GameState = saved?.state ?? createGame({ seed: 42 })
+let log: GameEvent[] = saved?.log ?? []
+let prevPath: { x: number; y: number }[] | undefined = saved?.prevPath
 
 function rerouteIfNeeded(s: GameState): GameEvent[] {
   const target = nearestUnresolvedIssue(s)
@@ -48,6 +51,7 @@ function rerouteIfNeeded(s: GameState): GameEvent[] {
 function render(): void {
   renderGame(canvas, state, { path: prevPath })
   renderHud(hud, state, log)
+  saveToStorage(localStorage, SAVE_KEY, state, log, prevPath)
 }
 
 function act(action: Parameters<typeof applyAction>[1]): void {
@@ -65,6 +69,7 @@ function restart(): void {
   state = createGame({ seed })
   log = []
   prevPath = undefined
+  localStorage.removeItem(SAVE_KEY)
   rerouteIfNeeded(state)
   render()
 }
