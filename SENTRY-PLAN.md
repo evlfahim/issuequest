@@ -39,3 +39,7 @@ Keep src/core pure (state, issue rules, pathfinding, turn logic) and src/ui thin
 - [x] 10. Add accessibility labels and high-contrast theme in src/ui/theme.ts, verify with npm run dev
 - [x] 11. Add README with run instructions and plugin wrapper example, run npm test and npm run build
 - [x] 12. Final check: npm test, npm run build, npm run dev; confirm core imports no DOM
+- [ ] 13. Fix README/input mismatch: map Space→resolve and N→wait (or update README), and document the no-op resolve on empty tiles
+- [ ] 14. Implement click/tap-to-move on the canvas (path-follow or adjacent-tile step) and update README
+- [ ] 15. Replace the trivial smoke.test.ts with a real end-to-end core test (createGame → applyAction loop → scoreGame → serialize/deserialize)
+- [ ] 16. Rebalance score efficiency par (e.g., par = issueCount * 10 or based on actual path length) and add package.json exports/main so the plugin import example resolves
