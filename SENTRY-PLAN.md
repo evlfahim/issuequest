@@ -27,7 +27,7 @@ Plain web: TypeScript + Vite + Vitest; canvas/DOM renderer; no paid services
 Keep src/core pure (state, issue rules, pathfinding, turn logic) and src/ui thin (rendering/input). Expose src/core as a package/module with a small API (createGame, applyIssueEvent, step, renderState); a plugin wrapper can import it and render in any host UI.
 
 ## Steps
-- [ ] 1. Scaffold with npm create vite@latest issuequest -- --template vanilla-ts, add vitest, run npm test
+- [x] 1. Scaffold with npm create vite@latest issuequest -- --template vanilla-ts, add vitest, run npm test
 - [ ] 2. Add src/core/types.ts and src/core/game.ts with seeded map/player/issue state, add unit test, run npm test
 - [ ] 3. Implement issue ignition rules in src/core/issues.ts, add tests for open/blocked/resolved effects, run npm test
 - [ ] 4. Implement pathfinding/rerouting in src/core/path.ts, add tests for blocked corridors and reroute events, run npm test
