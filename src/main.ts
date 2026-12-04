@@ -8,6 +8,7 @@ import type { GameEvent } from './core/score'
 import { renderGame, renderHud } from './ui/render'
 import { attachInput } from './ui/input'
 import { saveToStorage, loadFromStorage } from './core/persistence'
+import { applyTheme, toggleTheme, boardAriaLabel, statusAnnouncement, type ThemeName } from './ui/theme'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 app.innerHTML = `
@@ -16,7 +17,9 @@ app.innerHTML = `
       <canvas id="iq-canvas" role="img" aria-label="IssueQuest board"></canvas>
     </div>
     <div id="iq-hud" class="iq-hud"></div>
+    <div id="iq-status" class="iq-status" role="status" aria-live="polite"></div>
     <div class="iq-controls" role="group" aria-label="Controls">
+      <button id="iq-theme" type="button" aria-label="Toggle high-contrast theme">Theme</button>
       <button id="iq-up" type="button" aria-label="Move up">↑</button>
       <button id="iq-left" type="button" aria-label="Move left">←</button>
       <button id="iq-resolve" type="button" aria-label="Resolve issue">Resolve</button>
@@ -29,6 +32,8 @@ app.innerHTML = `
 `
 
 const canvas = document.querySelector<HTMLCanvasElement>('#iq-canvas')!
+const statusEl = document.querySelector<HTMLDivElement>('#iq-status')!
+const themeBtn = document.querySelector<HTMLButtonElement>('#iq-theme')!
 const hud = document.querySelector<HTMLDivElement>('#iq-hud')!
 
 const SAVE_KEY = 'issuequest-save'
@@ -36,6 +41,8 @@ const saved = loadFromStorage(localStorage, SAVE_KEY)
 let state: GameState = saved?.state ?? createGame({ seed: 42 })
 let log: GameEvent[] = saved?.log ?? []
 let prevPath: { x: number; y: number }[] | undefined = saved?.prevPath
+let theme: ThemeName = (localStorage.getItem('issuequest-theme') as ThemeName) || 'default'
+applyTheme(document.documentElement, theme)
 
 function rerouteIfNeeded(s: GameState): GameEvent[] {
   const target = nearestUnresolvedIssue(s)
@@ -50,6 +57,8 @@ function rerouteIfNeeded(s: GameState): GameEvent[] {
 
 function render(): void {
   renderGame(canvas, state, { path: prevPath })
+  canvas.setAttribute('aria-label', boardAriaLabel(state))
+  statusEl.textContent = statusAnnouncement(state)
   renderHud(hud, state, log)
   saveToStorage(localStorage, SAVE_KEY, state, log, prevPath)
 }
@@ -73,6 +82,13 @@ function restart(): void {
   rerouteIfNeeded(state)
   render()
 }
+
+themeBtn.addEventListener('click', () => {
+  theme = toggleTheme(document.documentElement, theme)
+  localStorage.setItem('issuequest-theme', theme)
+  themeBtn.setAttribute('aria-pressed', String(theme === 'high-contrast'))
+})
+themeBtn.setAttribute('aria-pressed', String(theme === 'high-contrast'))
 
 attachInput(app, { onAction: act, onRestart: restart })
 

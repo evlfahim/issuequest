@@ -116,3 +116,15 @@ html, body {
   .iq-app { grid-template-columns: 1fr; }
   .iq-hud { max-height: none; }
 }
+
+.iq-status {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  min-height: 1.2em;
+}
+
+[data-theme="high-contrast"] #iq-canvas { outline: 2px solid #ffffff; }
+[data-theme="high-contrast"] .iq-controls button { border-width: 2px; }
+[data-theme="high-contrast"] .hud-issues ul, [data-theme="high-contrast"] .hud-log ol { border-color: #ffffff; }
