@@ -29,7 +29,7 @@ Keep src/core pure (state, issue rules, pathfinding, turn logic) and src/ui thin
 ## Steps
 - [x] 1. Scaffold with npm create vite@latest issuequest -- --template vanilla-ts, add vitest, run npm test
 - [x] 2. Add src/core/types.ts and src/core/game.ts with seeded map/player/issue state, add unit test, run npm test
-- [ ] 3. Implement issue ignition rules in src/core/issues.ts, add tests for open/blocked/resolved effects, run npm test
+- [x] 3. Implement issue ignition rules in src/core/issues.ts, add tests for open/blocked/resolved effects, run npm test
 - [ ] 4. Implement pathfinding/rerouting in src/core/path.ts, add tests for blocked corridors and reroute events, run npm test
 - [ ] 5. Implement turn loop and input actions in src/core/actions.ts, add tests for move/resolve/wait, run npm test
 - [ ] 6. Add deterministic event log and score in src/core/score.ts, add tests, run npm test
