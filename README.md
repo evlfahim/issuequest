@@ -16,7 +16,7 @@ Open the printed local URL (default http://localhost:5173).
 
 ## How to play
 
-- **Move** with arrow keys / WASD or the on-screen buttons (or click/tap the canvas).
+- **Move** with arrow keys / WASD, the on-screen buttons, or by clicking/tapping a tile on the canvas — the player steps one tile along the BFS path toward the clicked tile.
 - **Resolve** the issue under the player (Enter / Space / R / Resolve button). Resolving on an empty tile (or an already-resolved issue) is a no-op: the turn does not advance and no event is logged.
 - **Wait** (N) to pass a turn.
 - **Restart** (Escape or Restart button) clears the save and starts a fresh run.

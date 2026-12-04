@@ -1,7 +1,7 @@
 import './style.css'
 import { createGame } from './core/game'
-import { applyAction } from './core/actions'
-import { reroute, nearestUnresolvedIssue } from './core/path'
+import { applyAction, move } from './core/actions'
+import { reroute, nearestUnresolvedIssue, findPath } from './core/path'
 import { recordEvent, eventsFromAction } from './core/score'
 import type { GameState } from './core/types'
 import type { GameEvent } from './core/score'
@@ -90,7 +90,16 @@ themeBtn.addEventListener('click', () => {
 })
 themeBtn.setAttribute('aria-pressed', String(theme === 'high-contrast'))
 
-attachInput(app, { onAction: act, onRestart: restart })
+function onCanvasTile(x: number, y: number): void {
+  // Path-follow: step one tile along the BFS path to the clicked tile
+  const path = findPath(state, state.player, { x, y })
+  if (path && path.length > 0) {
+    const step = path[0]
+    act(move(step.x - state.player.x, step.y - state.player.y))
+  }
+}
+
+attachInput(app, { onAction: act, onRestart: restart, onCanvasTile })
 
 // initial path computation
 prevPath = undefined

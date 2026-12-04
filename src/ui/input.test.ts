@@ -93,3 +93,20 @@ describe('attachInput', () => {
     expect(document.activeElement).toBe(canvas)
   })
 })
+
+describe('canvas click-to-move', () => {
+  it('reports the clicked tile via onCanvasTile', () => {
+    const tiles: Array<{ x: number; y: number }> = []
+    const root = document.createElement('div')
+    root.innerHTML = `<canvas id="iq-canvas"></canvas>`
+    document.body.appendChild(root)
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas')!
+    // jsdom has no layout; stub getBoundingClientRect
+    canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 28 * 10, height: 28 * 10, right: 280, bottom: 280, x: 0, y: 0, toJSON: () => ({}) } as DOMRect)
+    const cleanup = attachInput(root, { onAction: () => {}, onRestart: () => {}, onCanvasTile: (x, y) => tiles.push({ x, y }) }).destroy
+    canvas.dispatchEvent(new MouseEvent('click', { clientX: 28 * 3 + 5, clientY: 28 * 2 + 5, bubbles: true }))
+    expect(tiles).toEqual([{ x: 3, y: 2 }])
+    cleanup()
+    root.remove()
+  })
+})
