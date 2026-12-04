@@ -33,7 +33,7 @@ Keep src/core pure (state, issue rules, pathfinding, turn logic) and src/ui thin
 - [x] 4. Implement pathfinding/rerouting in src/core/path.ts, add tests for blocked corridors and reroute events, run npm test
 - [x] 5. Implement turn loop and input actions in src/core/actions.ts, add tests for move/resolve/wait, run npm test
 - [x] 6. Add deterministic event log and score in src/core/score.ts, add tests, run npm test
-- [ ] 7. Build DOM/canvas renderer in src/ui/render.ts and wire to core, verify with npm run dev
+- [x] 7. Build DOM/canvas renderer in src/ui/render.ts and wire to core, verify with npm run dev
 - [ ] 8. Add keyboard/click controls and focus handling in src/ui/input.ts, add smoke test, run npm test
 - [ ] 9. Add save/load and restart in src/core/persistence.ts, add tests, run npm test
 - [ ] 10. Add accessibility labels and high-contrast theme in src/ui/theme.ts, verify with npm run dev

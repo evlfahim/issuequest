@@ -1,60 +1,92 @@
 import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import { createGame } from './core/game'
+import { applyAction, move } from './core/actions'
+import { reroute, nearestUnresolvedIssue } from './core/path'
+import { recordEvent, eventsFromAction } from './core/score'
+import type { GameState } from './core/types'
+import type { GameEvent } from './core/score'
+import { renderGame, renderHud } from './ui/render'
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
-
-<div class="ticks"></div>
-
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
-
-<div class="ticks"></div>
-<section id="spacer"></section>
+const app = document.querySelector<HTMLDivElement>('#app')!
+app.innerHTML = `
+  <main class="iq-app">
+    <div class="iq-board-wrap">
+      <canvas id="iq-canvas" role="img" aria-label="IssueQuest board"></canvas>
+    </div>
+    <div id="iq-hud" class="iq-hud"></div>
+    <div class="iq-controls" role="group" aria-label="Controls">
+      <button id="iq-up" type="button" aria-label="Move up">↑</button>
+      <button id="iq-left" type="button" aria-label="Move left">←</button>
+      <button id="iq-resolve" type="button" aria-label="Resolve issue">Resolve</button>
+      <button id="iq-right" type="button" aria-label="Move right">→</button>
+      <button id="iq-down" type="button" aria-label="Move down">↓</button>
+      <button id="iq-wait" type="button" aria-label="Wait">Wait</button>
+      <button id="iq-restart" type="button" aria-label="Restart run">Restart</button>
+    </div>
+  </main>
 `
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+const canvas = document.querySelector<HTMLCanvasElement>('#iq-canvas')!
+const hud = document.querySelector<HTMLDivElement>('#iq-hud')!
+
+let state: GameState = createGame({ seed: 42 })
+let log: GameEvent[] = []
+let prevPath: { x: number; y: number }[] | undefined
+
+function rerouteIfNeeded(s: GameState): GameEvent[] {
+  const target = nearestUnresolvedIssue(s)
+  if (!target) return []
+  const r = reroute(s, target, prevPath)
+  prevPath = r.path
+  if (r.rerouted && r.reason !== 'initial') {
+    return [{ turn: s.turn, type: 'reroute', detail: `to ${target.x},${target.y}` }]
+  }
+  return []
+}
+
+function render(): void {
+  renderGame(canvas, state, { path: prevPath })
+  renderHud(hud, state, log)
+}
+
+function act(action: Parameters<typeof applyAction>[1]): void {
+  const result = applyAction(state, action)
+  if (!result.changed) { render(); return }
+  state = result.state
+  log = eventsFromAction(state.turn, result.events).reduce((l, e) => recordEvent(l, e.turn, e.type, e.detail), log)
+  const reroutes = rerouteIfNeeded(state)
+  for (const e of reroutes) log = recordEvent(log, e.turn, e.type, e.detail)
+  render()
+}
+
+function restart(): void {
+  const seed = Math.floor(Math.random() * 1e9)
+  state = createGame({ seed })
+  log = []
+  prevPath = undefined
+  rerouteIfNeeded(state)
+  render()
+}
+
+document.querySelector<HTMLButtonElement>('#iq-up')!.addEventListener('click', () => act(move(0, -1)))
+document.querySelector<HTMLButtonElement>('#iq-down')!.addEventListener('click', () => act(move(0, 1)))
+document.querySelector<HTMLButtonElement>('#iq-left')!.addEventListener('click', () => act(move(-1, 0)))
+document.querySelector<HTMLButtonElement>('#iq-right')!.addEventListener('click', () => act(move(1, 0)))
+document.querySelector<HTMLButtonElement>('#iq-resolve')!.addEventListener('click', () => act({ type: 'resolve' }))
+document.querySelector<HTMLButtonElement>('#iq-wait')!.addEventListener('click', () => act({ type: 'wait' }))
+document.querySelector<HTMLButtonElement>('#iq-restart')!.addEventListener('click', restart)
+
+document.addEventListener('keydown', (e) => {
+  const k = e.key
+  if (k === 'ArrowUp' || k === 'w') { e.preventDefault(); act(move(0, -1)) }
+  else if (k === 'ArrowDown' || k === 's') { e.preventDefault(); act(move(0, 1)) }
+  else if (k === 'ArrowLeft' || k === 'a') { e.preventDefault(); act(move(-1, 0)) }
+  else if (k === 'ArrowRight' || k === 'd') { e.preventDefault(); act(move(1, 0)) }
+  else if (k === 'Enter' || k === 'r') { e.preventDefault(); act({ type: 'resolve' }) }
+  else if (k === ' ') { e.preventDefault(); act({ type: 'wait' }) }
+})
+
+// initial path computation
+prevPath = undefined
+rerouteIfNeeded(state)
+render()

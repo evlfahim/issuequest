@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createGame } from './game'
 import { applyIssueEvent } from './issues'
-import { findPath, reroute, pathKey, nearestUnresolvedIssue, isWalkable } from './path'
+import { findPath, reroute, nearestUnresolvedIssue, isWalkable } from './path'
 import type { GameState } from './types'
 
 function stateWith(overrides: Partial<GameState>): GameState {
